@@ -1,0 +1,10 @@
+python-dotenv
+langchain==0.2.1
+langchain-community==0.2.1
+openai
+langchain-openai
+pydantic
+pydantic-ai-slim[openai]==0.0.19
+langchain_postgres
+psycopg[binary,pool]
+pypdf==4.2.0
