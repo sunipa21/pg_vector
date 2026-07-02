@@ -10,7 +10,7 @@ def get():
     if _db_instance is None:
         connection_string = settings.DATABASE_URI
         collection_name = settings.EMBEDDING_COLLECTION_NAME
-        embeddings = OpenAIEmbeddings()
+        embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
         _db_instance = PGVector(
             connection=connection_string,
             embeddings=embeddings,

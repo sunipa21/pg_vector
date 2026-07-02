@@ -5,78 +5,87 @@
 
 ```bash
 git clone https://github.com/JonathanMiz/pgvector-rag-tutorial.git
-
 cd pgvector-rag-tutorial
 ```
 
-## Create a virtual environment
+## Python setup
 
 ```bash
 python3 -m venv .venv
-```
-
-## Activate virtual environment
-
-```bash
 source .venv/bin/activate
-```
-
-## Install dependencies
-
-```bash
 pip3 install -r requirements.txt
 ```
 
-## Add OpenAI API key
+> This guide does not change your `.env`. Keep your existing `.env` as-is.
+> The app requires `OPENAI_API_KEY` to be present in `.env`.
 
-Duplicate the `.env.example` file and rename it to `.env`.
+## Database setup (Docker Compose)
 
-```bash
-OPENAI_API_KEY=your-api-key
-```
+Install Docker Desktop if needed: https://www.docker.com/products/docker-desktop/
 
-## Setup local database
-
-1. Install Docker Desktop - https://www.docker.com/products/docker-desktop/
-2. Run the following command to pull the pgvector image:
+Run from the project root:
 
 ```bash
-docker run --name pgvector-container -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=password  -e POSTGRES_DB=postgres -p 5433:5432 -d pgvector/pgvector:pg14
+docker compose up -d
+docker compose ps
 ```
 
-__Note: connect to it locally to test it's working with tools like pgAdmin or DBeaver.__
+Useful commands:
 
 ```bash
-psql -U postgres
+docker compose logs -f
+docker compose down
 ```
 
-Enable vector extension:
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-```
+## Run sequence (launch -> embed -> query)
 
-Run:
+### 1) Launch DB
+
 ```bash
-python3 pgvector_instance.py
+docker compose up -d
 ```
 
-## Build the vector store
+### 2) Build embeddings (vector store)
+
+First run (or full rebuild):
+
+```bash
+python3 build_vector_db.py --clear
+```
+
+Incremental run (normal updates):
 
 ```bash
 python3 build_vector_db.py
 ```
 
-## Query the database
+### 3) Query
 
 ```bash
 python3 query_rag.py --query "How much to fix a pipe"
 ```
 
+## Model configuration
+
+### Embedding model
+
+Where to change: `pgvector_instance.py`
+
+Current default in this project:
+
+- `OpenAIEmbeddings(model="text-embedding-3-small")`
+
+### Generation model
+
+Where to change: `query_rag.py`
+
+Current default in this project:
+
+- `Agent("openai:gpt-4o-mini")`
+
 ## Production
 
-setup PostgreSQL database on AWS RDS.
-
-
+Use a managed PostgreSQL instance (for example AWS RDS) with pgvector enabled.
 
 ## Watch the full step-by-step tutorial
 
